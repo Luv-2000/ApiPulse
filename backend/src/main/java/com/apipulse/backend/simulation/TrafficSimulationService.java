@@ -1,51 +1,50 @@
 package com.apipulse.backend.simulation;
 
-import com.apipulse.backend.entity.ApiEvent;
-import com.apipulse.backend.service.ApiEventService;
-import org.springframework.stereotype.Service;
-
 import java.time.Instant;
 import java.util.Random;
+
+import org.springframework.stereotype.Service;
+
+import com.apipulse.backend.dto.ApiEventMessage;
+import com.apipulse.backend.kafka.ApiEventProducer;
 
 @Service
 public class TrafficSimulationService {
 
-    private final ApiEventService apiEventService;
+    private final ApiEventProducer producer;
     private final Random random = new Random();
 
-    public TrafficSimulationService(ApiEventService apiEventService) {
-        this.apiEventService = apiEventService;
+    public TrafficSimulationService(ApiEventProducer producer) {
+        this.producer = producer;
     }
 
     public void runSimulation() {
 
-        apiEventService.deleteAllEvents();
-
         for (int i = 0; i < 200; i++) {
 
-            ApiEvent event = new ApiEvent();
+            ApiEventMessage message = new ApiEventMessage();
 
             if (i < 120) {
-                event.setServiceName("order-service");
-                event.setEndpoint("POST /orders");
-                event.setLatencyMs(80 + random.nextInt(120));
-                event.setStatusCode(200);
+                message.setServiceName("order-service");
+                message.setEndpoint("POST /orders");
+                message.setLatencyMs(80 + random.nextInt(120));
+                message.setStatusCode(200);
             } else {
-                event.setServiceName("payment-service");
-                event.setEndpoint("POST /payments");
+                message.setServiceName("payment-service");
+                message.setEndpoint("POST /payments");
 
                 if (random.nextInt(100) < 20) {
-                    event.setStatusCode(500);
-                    event.setLatencyMs(700 + random.nextInt(400));
+                    message.setStatusCode(500);
+                    message.setLatencyMs(700 + random.nextInt(400));
                 } else {
-                    event.setStatusCode(200);
-                    event.setLatencyMs(250 + random.nextInt(350));
+                    message.setStatusCode(200);
+                    message.setLatencyMs(250 + random.nextInt(350));
                 }
             }
 
-            event.setTimestamp(Instant.now());
+            message.setTimestamp(Instant.now());
 
-            apiEventService.save(event);
+            producer.publish(message);
         }
     }
 }
