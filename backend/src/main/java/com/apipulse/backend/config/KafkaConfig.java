@@ -21,47 +21,47 @@ import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 @Configuration
 public class KafkaConfig {
 
-    @Bean
-    public NewTopic apiEventsTopic() {
-        return TopicBuilder.name("api-events")
-                .partitions(1)
-                .replicas(1)
-                .build();
-    }
+        @Bean
+        public NewTopic apiEventsTopic() {
+                return TopicBuilder.name("api-events")
+                                .partitions(1)
+                                .replicas(1)
+                                .build();
+        }
 
-    @Bean
-    public ProducerFactory<String, ApiEventMessage> producerFactory() {
+        @Bean
+        public ProducerFactory<String, ApiEventMessage> producerFactory() {
 
-        Map<String, Object> config = new HashMap<>();
+                Map<String, Object> config = new HashMap<>();
 
-        config.put(
-                ProducerConfig.BOOTSTRAP_SERVERS_CONFIG,
-                "localhost:9092");
+                config.put(
+                                ProducerConfig.BOOTSTRAP_SERVERS_CONFIG,
+                                "localhost:9092");
 
-        config.put(
-                ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG,
-                StringSerializer.class);
+                config.put(
+                                ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG,
+                                StringSerializer.class);
 
-        config.put(
-                ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG,
-                JsonSerializer.class);
+                config.put(
+                                ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG,
+                                JsonSerializer.class);
 
-        JsonSerializer<ApiEventMessage> serializer = new JsonSerializer<>(objectMapper());
+                JsonSerializer<ApiEventMessage> serializer = new JsonSerializer<>(objectMapper());
 
-        return new DefaultKafkaProducerFactory<>(
-                config,
-                new StringSerializer(),
-                serializer);
-    }
+                return new DefaultKafkaProducerFactory<>(
+                                config,
+                                new StringSerializer(),
+                                serializer);
+        }
 
-    @Bean
-    public KafkaTemplate<String, ApiEventMessage> kafkaTemplate() {
-        return new KafkaTemplate<>(producerFactory());
-    }
+        @Bean
+        public KafkaTemplate<String, ApiEventMessage> kafkaTemplate() {
+                return new KafkaTemplate<>(producerFactory());
+        }
 
-    @Bean
-    public ObjectMapper objectMapper() {
-        return new ObjectMapper()
-                .registerModule(new JavaTimeModule());
-    }
+        @Bean
+        public ObjectMapper objectMapper() {
+                return new ObjectMapper()
+                                .registerModule(new JavaTimeModule());
+        }
 }
