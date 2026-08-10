@@ -1,8 +1,11 @@
 package com.apipulse.backend.repository;
 
-import com.apipulse.backend.entity.ApiEvent;
+import java.util.List;
+
 import org.springframework.data.jpa.repository.JpaRepository;
 
-public interface ApiEventRepository extends JpaRepository<ApiEvent, Long> {
+import com.apipulse.backend.entity.ApiEvent;
 
+public interface ApiEventRepository extends JpaRepository<ApiEvent, Long> {
+    List<ApiEvent> findByServiceName(String serviceName);
 }

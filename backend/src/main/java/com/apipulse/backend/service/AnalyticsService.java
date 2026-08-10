@@ -51,6 +51,37 @@ public class AnalyticsService {
         return response;
     }
 
+    public AnalyticsResponse getServiceAnalytics(String serviceName) {
+
+        List<ApiEvent> serviceEvents = repository.findByServiceName(serviceName);
+
+        if (serviceEvents.isEmpty()) {
+            return null;
+        }
+
+        long requestCount = getRequestCount(serviceEvents);
+
+        double averageLatency = calculateAverageLatency(serviceEvents);
+
+        double errorRate = calculateErrorRate(serviceEvents);
+
+        return new AnalyticsResponse(
+                serviceName,
+                requestCount,
+                averageLatency,
+                errorRate);
+    }
+
+    public List<AnalyticsResponse> getFailingServices() {
+
+        return getAnalytics().stream()
+                .filter(analytics -> analytics.getErrorRate() > 0)
+                .sorted((a, b) -> Double.compare(
+                        b.getErrorRate(),
+                        a.getErrorRate()))
+                .toList();
+    }
+
     private long getRequestCount(List<ApiEvent> events) {
         return events.size();
     }
